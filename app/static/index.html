@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BotChay</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🥬</span>
+      <div>
+        <h1>BotChay</h1>
+        <small>Armyworm patrol rover</small>
+      </div>
+    </div>
+    <div class="conn" id="conn"><span class="dot"></span><span id="connText">Connecting…</span></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="home" class="active">Dashboard</button>
+    <button data-tab="detections">Detections</button>
+    <button data-tab="schedule">Schedule</button>
+    <button data-tab="settings">Settings</button>
+    <button data-tab="activity">Activity</button>
+  </nav>
+
+  <main>
+    <!-- ================= DASHBOARD ================= -->
+    <section id="tab-home" class="tab active">
+      <div class="stats">
+        <div class="stat state-card">
+          <label>Rover state</label>
+          <div class="value"><span class="badge" id="state">—</span></div>
+          <small id="scheduleLine">—</small>
+        </div>
+        <div class="stat">
+          <label>Current zone</label>
+          <div class="value" id="zone">—</div>
+        </div>
+        <div class="stat">
+          <label>Battery</label>
+          <div class="value" id="battery">—</div>
+          <div class="meter"><div id="batteryBar"></div></div>
+        </div>
+        <div class="stat">
+          <label>Spray tank</label>
+          <div class="value" id="tank">—</div>
+          <div class="meter"><div id="tankBar" class="water"></div></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Controls</h2>
+          <div class="controls">
+            <button class="btn primary" data-action="start">▶ Start patrol</button>
+            <button class="btn danger" data-action="stop">■ Stop</button>
+            <button class="btn" data-action="home">⌂ Return home</button>
+            <button class="btn water" data-action="spray_test">💧 Test spray</button>
+          </div>
+          <h2 class="mt">Today</h2>
+          <div class="today">
+            <div><b id="tTotal">0</b><span>detections</span></div>
+            <div><b id="tSprayed">0</b><span>sprays</span></div>
+            <div><b id="tCooldown">0</b><span>cooldown skips</span></div>
+            <div><b id="tConf">—</b><span>avg confidence</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live view</h2>
+          <div class="live">
+            <img id="live" alt="">
+            <div class="live-empty" id="liveEmpty">No camera feed yet.<br><small>The detector updates this view about once per second.</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Plant zones <small class="muted" id="cooldownNote"></small></h2>
+        <div class="zones" id="zones"></div>
+      </div>
+    </section>
+
+    <!-- ================= DETECTIONS ================= -->
+    <section id="tab-detections" class="tab">
+      <div class="card">
+        <div class="row-between">
+          <h2>Detection log</h2>
+          <a class="btn small" href="/api/detections?limit=1000" target="_blank">Export JSON</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Snapshot</th><th>Time</th><th>Zone</th><th>Confidence</th><th>Action</th></tr></thead>
+            <tbody id="detBody"><tr><td colspan="5" class="muted">No detections yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCHEDULE ================= -->
+    <section id="tab-schedule" class="tab">
+      <div class="card">
+        <div class="row-between">
+          <h2>Patrol schedule</h2>
+          <label class="switch"><input type="checkbox" id="schedEnabled"><span></span> Use schedule</label>
+        </div>
+        <p class="muted">BotChay starts patrolling when a window begins and returns home when it ends. Manual Start/Stop still works anytime.</p>
+        <div id="schedList" class="sched-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Add a patrol window</h2>
+        <form id="schedForm" class="sched-form">
+          <div class="days" id="dayPicker"></div>
+          <div class="times">
+            <label>Start <input type="time" id="sStart" value="06:00" required></label>
+            <label>End <input type="time" id="sEnd" value="08:00" required></label>
+          </div>
+          <button class="btn primary" type="submit">+ Add window</button>
+          <span class="form-msg" id="schedMsg"></span>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section id="tab-settings" class="tab">
+      <div class="card">
+        <h2>Spray &amp; detection settings</h2>
+        <form id="settingsForm" class="settings">
+          <label>Cooldown per zone (minutes)
+            <input type="number" name="cooldown_minutes" min="0" step="1">
+          </label>
+          <label>Spray duration (ms)
+            <input type="number" name="spray_duration_ms" min="100" step="100">
+          </label>
+          <label>Confidence threshold (0–1)
+            <input type="number" name="confidence_threshold" min="0" max="1" step="0.05">
+          </label>
+          <label>Number of plant zones
+            <input type="number" name="num_zones" min="1" max="50" step="1">
+          </label>
+          <label class="switch"><input type="checkbox" name="auto_spray"><span></span> Spray automatically on detection</label>
+          <div>
+            <button class="btn primary" type="submit">Save settings</button>
+            <span class="form-msg" id="settingsMsg"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= ACTIVITY ================= -->
+    <section id="tab-activity" class="tab">
+      <div class="card">
+        <h2>Activity log</h2>
+        <ul class="events" id="events"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

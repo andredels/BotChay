@@ -1,0 +1,4 @@
+fastapi
+uvicorn[standard]
+pyserial
+pillow        # only used by scripts/fake_detector.py
